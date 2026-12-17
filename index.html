@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101013">
+<title>FlexTube</title>
+<style>
+:root{
+color-scheme:dark;
+--bg:#101013;
+--panel:#1a1a20;
+--line:#ffffff16;
+--text:#f7f7fa;
+--muted:#9b9ba8;
+--accent:#b9aaff;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:15px system-ui,sans-serif;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{
+display:flex;
+align-items:center;
+gap:16px;
+padding:18px clamp(16px,4vw,42px);
+border-bottom:1px solid var(--line);
+background:#141419;
+flex-wrap:wrap;
+}
+.brand{
+font-size:23px;
+font-weight:850;
+letter-spacing:-1px;
+display:flex;
+gap:9px;
+align-items:center;
+white-space:nowrap;
+}
+.logo{
+width:36px;
+height:36px;
+border-radius:11px;
+background:linear-gradient(140deg,#c0a8ff,#7857ec);
+display:grid;
+place-items:center;
+color:#181025;
+font-size:20px;
+}
+.brand em{font-style:normal;color:var(--accent)}
+header input{
+flex:1;
+min-width:0;
+max-width:480px;
+margin-left:auto;
+}
+input,textarea,select{
+border:1px solid var(--line);
+background:#111117;
+border-radius:12px;
+padding:12px;
+width:100%;
+}
+.btn{
+border:1px solid var(--line);
+background:#ffffff0b;
+border-radius:12px;
+padding:10px 15px;
+font-weight:650;
+}
+.btn.primary,.add{
+background:var(--accent);
+color:#201634;
+border-color:transparent;
+}
+nav{
+display:flex;
+gap:8px;
+padding:12px clamp(16px,4vw,42px);
+background:#15151b;
+position:sticky;
+top:0;
+z-index:3;
+border-bottom:1px solid var(--line);
+}
+nav button{
+flex:1;
+border:0;
+border-radius:12px;
+padding:13px 8px;
+background:transparent;
+color:var(--muted);
+font-weight:650;
+}
+nav button.active{
+background:#b9aaff20;
+color:#d4c9ff;
+}
+.num{
+display:inline-block;
+padding:2px 7px;
+margin-left:5px;
+border-radius:20px;
+background:#ffffff0d;
+font-size:12px;
+}
+main{
+max-width:1100px;
+margin:auto;
+padding:30px 20px 120px;
+}
+h1{
+margin:0;
+font-size:clamp(29px,5vw,42px);
+letter-spacing:-1.6px;
+}
+h2{margin:0;font-size:22px}
+.status{
+color:var(--muted);
+font-size:12px;
+margin-top:10px;
+}
+.empty{
+text-align:center;
+padding:15vh 16px;
+color:var(--muted);
+}
+.empty .symbol{
+font-size:32px;
+width:72px;
+height:72px;
+display:grid;
+place-items:center;
+margin:0 auto 18px;
+border-radius:24px;
+background:#ffffff08;
+color:var(--accent);
+}
+.empty strong{
+color:var(--text);
+font-size:18px;
+}
+.cards{
+display:grid;
+gap:16px;
+grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));
+margin-top:25px;
+}
+.cards[data-type="Shorts"]{
+grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));
+}
+.cards[data-type="Posts"]{
+grid-template-columns:1fr;
+max-width:760px;
+}
+article{
+border:1px solid var(--line);
+border-radius:18px;
+overflow:hidden;
+background:var(--panel);
+overflow-wrap:anywhere;
+}
+article video,article img{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+object-fit:contain;
+background:#08080b;
+}
+.cards[data-type="Shorts"] video,
+.cards[data-type="Shorts"] img{
+aspect-ratio:9/16;
+}
+article .details{padding:16px}
+article p{
+white-space:pre-wrap;
+color:#c5c5d0;
+line-height:1.5;
+}
+article .delete{
+background:none;
+color:#aaa;
+border:0;
+padding:6px 0;
+font-size:12px;
+}
+.placeholder{
+display:grid;
+place-items:center;
+aspect-ratio:16/9;
+background:linear-gradient(140deg,#282036,#1e1b2b);
+color:#b9aaff;
+font-size:34px;
+}
+.cards[data-type="Shorts"] .placeholder{
+aspect-ratio:9/16;
+}
+.add{
+position:fixed;
+right:24px;
+bottom:24px;
+border:none;
+box-shadow:0 10px 34px #0009;
+width:62px;
+height:62px;
+border-radius:20px;
+font-size:32px;
+z-index:4;
+}
+dialog{
+width:min(460px,94vw);
+max-height:90dvh;
+overflow:auto;
+background:var(--panel);
+color:var(--text);
+border:1px solid #ffffff25;
+border-radius:22px;
+padding:24px;
+}
+dialog::backdrop{
+background:#000a;
+backdrop-filter:blur(6px);
+}
+form{display:grid;gap:13px}
+label{
+display:grid;
+gap:6px;
+color:#c3c3ce;
+font-size:13px;
+}
+#account{
+display:flex;
+align-items:center;
+gap:8px;
+}
+#notice{
+color:var(--muted);
+font-size:12px;
+}
+@media(max-width:520px){
+header{gap:10px}
+header input{
+order:3;
+min-width:100%;
+}
+#account{margin-left:auto}
+nav{padding:9px 12px}
+nav button{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<span class="logo">▶</span>
+Flex<em>Tube</em>
+</div>
+
+<input id="search" type="search"
+placeholder="Search your content">
+
+<div id="account">
+<button class="btn" id="signIn">Sign in</button>
+<div id="userButton" hidden></div>
+</div>
+</header>
+
+<nav>
+<button data-tab="Videos">
+Videos <span class="num">0</span>
+</button>
+
+<button data-tab="Shorts">
+Shorts <span class="num">0</span>
+</button>
+
+<button data-tab="Posts">
+Posts <span class="num">0</span>
+</button>
+</nav>
+
+<main>
+<h1 id="heading">Videos</h1>
+<div class="status" id="accountStatus">
+Checking account...
+</div>
+
+<div id="results"></div>
+</main>
+
+<button class="add" id="add"
+aria-label="Create content">+</button>
+
+<dialog id="editor">
+<form id="form">
+
+<h2>Create content</h2>
+
+<label>Type
+<select id="type">
+<option>Videos</option>
+<option>Shorts</option>
+<option>Posts</option>
+</select>
+</label>
+
+<label>Title
+<input id="title" required maxlength="150"
+placeholder="Give it a title">
+</label>
+
+<label>Description
+<textarea id="desc" rows="4"
+maxlength="5000"
+placeholder="Write something"></textarea>
+</label>
+
+<label>Image or video
+<input id="media" type="file"
+accept="image/*,video/*">
+</label>
+
+<p id="notice">
+Content is saved on this device.
+Maximum file size: 50 MB.
+</p>
+
+<button class="btn primary"
+type="submit" id="saveBtn">
+Save
+</button>
+
+<button class="btn" type="button" id="cancel">
+Cancel
+</button>
+
+</form>
+</dialog>
+
+<script>
+"use strict";
+
+const CLERK_PUBLISHABLE_KEY =
+"pk_test_dGlkeS1nbmF0LTEzMjEuY2xlcmsuYWNjb3VudHMuZGV2JA";
+
+const $ = id => document.getElementById(id);
+const types = ["Videos","Shorts","Posts"];
+
+let activeTab = "Videos";
+let owner = "guest";
+let items = [];
+let clerkReady = false;
+let accountVersion = 0;
+let urls = [];
+let mounted = false;
+
+const dbPromise = new Promise((resolve,reject)=>{
+const request = indexedDB.open("flextube-local",1);
+
+request.onupgradeneeded = () =>
+request.result.createObjectStore("content",{
+keyPath:"id"
+});
+
+request.onsuccess = () => resolve(request.result);
+request.onerror = () => reject(request.error);
+});
+
+async function dbAction(mode,action){
+const db = await dbPromise;
+
+return new Promise((resolve,reject)=>{
+const tx = db.transaction("content",mode);
+const req = action(tx.objectStore("content"));
+let result;
+
+req.onsuccess = () => {
+result = req.result;
+};
+
+req.onerror = () => reject(req.error);
+tx.oncomplete = () => resolve(result);
+tx.onerror = () => reject(tx.error);
+tx.onabort = () => reject(tx.error);
+});
+}
+
+async function refresh(){
+const version = accountVersion;
+const who = owner;
+
+try{
+const all = await dbAction(
+"readonly",
+s => s.getAll()
+);
+
+if(version !== accountVersion)return;
+
+items = all.filter(x => x.owner === who)
+.sort((a,b) => b.created-a.created);
+
+}catch(e){
+if(version === accountVersion){
+items = [];
+$("accountStatus").textContent =
+"Local storage unavailable";
+}
+}
+
+if(version === accountVersion)render();
+}
+
+function switchTab(t){
+if(!types.includes(t))return;
+activeTab = t;
+render();
+}
+
+function make(tag,text,className){
+const el = document.createElement(tag);
+
+if(text !== undefined)el.textContent = text;
+if(className)el.className = className;
+
+return el;
+}
+
+function render(){
+
+for(const url of urls){
+URL.revokeObjectURL(url);
+}
+
+urls = [];
+
+document.querySelectorAll("[data-tab]")
+.forEach(b => {
+const t = b.dataset.tab;
+
+b.classList.toggle("active",t === activeTab);
+
+b.querySelector(".num").textContent =
+items.filter(x => x.type === t).length;
+});
+
+$("heading").textContent = activeTab;
+
+const root = $("results");
+root.replaceChildren();
+
+const query = $("search").value
+.trim().toLowerCase();
+
+const all = items.filter(
+x => x.type === activeTab
+);
+
+const shown = all.filter(
+x => (x.title+" "+x.desc)
+.toLowerCase().includes(query)
+);
+
+if(!shown.length){
+
+const empty = make("div",undefined,"empty");
+
+empty.append(
+make("div",
+activeTab === "Posts" ? "▤" :
+activeTab === "Shorts" ? "▮" : "▷",
+"symbol"),
+
+make("strong",
+query ? "No matching content" :
+"No "+activeTab.toLowerCase()+" yet"),
+
+make("p",
+query ? "Try another search." :
+"Tap + to create content.")
+);
+
+root.append(empty);
+return;
+}
+
+const cards = make("div",undefined,"cards");
+
+cards.dataset.type = activeTab;
+
+for(const item of shown){
+
+const article = make("article");
+
+if(item.media instanceof Blob){
+
+const url = URL.createObjectURL(item.media);
+urls.push(url);
+
+const media = make(
+item.media.type.startsWith("video/")
+? "video" : "img"
+);
+
+media.src = url;
+
+if(media.tagName === "VIDEO"){
+media.controls = true;
+media.playsInline = true;
+media.preload = "metadata";
+}else{
+media.alt = item.title;
+}
+
+article.append(media);
+
+}else if(activeTab !== "Posts"){
+
+article.append(
+make("div","▷","placeholder")
+);
+
+}
+
+const details = make(
+"div",undefined,"details"
+);
+
+details.append(make("strong",item.title));
+
+if(item.desc){
+details.append(make("p",item.desc));
+}
+
+const remove = make(
+"button","Delete","delete"
+);
+
+remove.onclick = async () => {
+
+if(item.owner !== owner ||
+!confirm("Delete this item?"))return;
+
+try{
+await dbAction(
+"readwrite",
+s => s.delete(item.id)
+);
+
+await refresh();
+
+}catch{
+alert("Could not delete this item.");
+}
+
+};
+
+details.append(remove);
+article.append(details);
+cards.append(article);
+}
+
+root.append(cards);
+}
+
+function openEditor(){
+$("type").value = activeTab;
+$("editor").showModal();
+}
+
+document.querySelectorAll("[data-tab]")
+.forEach(b => {
+b.onclick = () => switchTab(b.dataset.tab);
+});
+
+$("search").oninput = render;
+$("add").onclick = openEditor;
+
+$("cancel").onclick = () =>
+$("editor").close();
+
+$("form").onsubmit = async event => {
+
+event.preventDefault();
+
+const file = $("media").files[0];
+const who = owner;
+const version = accountVersion;
+
+if(file && (
+file.size > 50*1024*1024 ||
+!(/^(image|video)\//.test(file.type))
+)){
+alert("Choose an image or video under 50 MB.");
+return;
+}
+
+const type = $("type").value;
+const title = $("title").value.trim();
+const desc = $("desc").value;
+
+if(!title)return;
+
+$("saveBtn").disabled = true;
+
+try{
+
+const entry = {
+id:crypto.randomUUID(),
+owner:who,
+type,
+title,
+desc,
+media:file||null,
+created:Date.now()
+};
+
+await dbAction(
+"readwrite",
+s => s.put(entry)
+);
+
+if(version === accountVersion){
+
+activeTab = type;
+
+$("form").reset();
+$("editor").close();
+
+await refresh();
+}
+
+}catch(e){
+alert("Could not save content.");
+}
+
+finally{
+$("saveBtn").disabled = false;
+}
+
+};
+
+function loadScript(src,key){
+
+return new Promise((resolve,reject)=>{
+
+const script = document.createElement("script");
+
+script.src = src;
+script.crossOrigin = "anonymous";
+script.async = true;
+
+if(key){
+script.dataset.clerkPublishableKey = key;
+}
+
+script.onload = resolve;
+
+script.onerror = () =>
+reject(new Error("Clerk failed to load"));
+
+document.head.append(script);
+});
+
+}
+
+function accountChanged(){
+
+const user = window.Clerk.user;
+
+const next = user ? user.id : "guest";
+
+if(next !== owner){
+
+owner = next;
+accountVersion++;
+items = [];
+
+if($("editor").open){
+$("editor").close();
+$("form").reset();
+}
+
+render();
+refresh();
+}
+
+$("signIn").hidden = !!user;
+$("userButton").hidden = !user;
+
+$("accountStatus").textContent =
+user ? "Signed in · Local library"
+: "Guest · Local library";
+
+if(user && !mounted){
+
+window.Clerk.mountUserButton(
+$("userButton")
+);
+
+mounted = true;
+}
+
+if(!user && mounted){
+
+window.Clerk.unmountUserButton(
+$("userButton")
+);
+
+mounted = false;
+}
+
+}
+
+$("signIn").onclick = () => {
+
+if(clerkReady){
+window.Clerk.openSignIn();
+}else{
+alert("Clerk is not available yet.");
+}
+
+};
+
+async function initClerk(){
+
+try{
+
+const encoded = CLERK_PUBLISHABLE_KEY
+.split("_").slice(2).join("_")
+.replace(/-/g,"+")
+.replace(/_/g,"/");
+
+const domain = atob(encoded)
+.replace(/\$$/,"");
+
+if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)){
+throw new Error("Invalid Clerk domain");
+}
+
+await loadScript(
+"https://"+domain+
+"/npm/@clerk/ui@1/dist/ui.browser.js"
+);
+
+await loadScript(
+"https://"+domain+
+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
+CLERK_PUBLISHABLE_KEY
+);
+
+await window.Clerk.load({
+ui:{
+ClerkUI:window.__internal_ClerkUICtor
+}
+});
+
+clerkReady = true;
+
+accountChanged();
+
+window.Clerk.addListener(accountChanged);
+
+}catch(err){
+
+$("accountStatus").textContent =
+"Guest · Clerk unavailable";
+
+console.error(err);
+
+}
+}
+
+render();
+refresh();
+initClerk();
+
+</script>
+</body>
+</html>
